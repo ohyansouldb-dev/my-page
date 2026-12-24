@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>YoteiCat</string>
+<key>CFBundleIdentifier</key><string>local.nekojuku.yoteicat</string>
+<key>CFBundleName</key><string>予定猫</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>LSUIElement</key><true/>
+<key>NSCalendarsFullAccessUsageDescription</key><string>次の予定の名前と開始までの分数をこのMacに表示します。予定の追加・変更はしません。許可しない場合は yotei.txt を読みます。</string>
+</dict></plist>

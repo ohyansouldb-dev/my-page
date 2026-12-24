@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>わたしの頁</title>
+<style>
+* { box-sizing: border-box }
+body {
+  margin: 0; color: #253c37; background: #faf6eb;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+}
+main { width: min(90%, 760px); margin: auto; padding: clamp(42px, 9vh, 100px) 0 }
+header { text-align: center; padding-bottom: 40px; border-bottom: 3px double #9da99b }
+h1 { font-size: clamp(36px, 7vw, 62px); letter-spacing: .14em; margin: 12px 0 0 .14em }
+h2 { font-size: 18px; letter-spacing: .13em; margin: 0 }
+section { padding: 32px 0; text-align: center }
+ul { display: flex; padding: 0; list-style: none; margin: 24px 0 8px }
+li { flex: 1; font-size: clamp(15px, 3vw, 20px); letter-spacing: .08em }
+li + li { border-left: 1px dashed #b9bdab }
+svg { display: block; margin: auto; stroke-linecap: round; stroke-linejoin: round }
+li svg { width: min(96%, 190px); margin-bottom: 12px; stroke: #253c37; stroke-width: 3; fill: none }
+aside { padding: 28px 12px; background: #e5ebdb; text-align: center; border-radius: 5px }
+aside h2 { font-size: 16px; color: #46604d }
+#recent-memos p { font-size: 16px; overflow-wrap: anywhere }
+.weather {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  gap: 6px 18px; padding: 13px 5%; background: #e5ebdb;
+  border-bottom: 1px solid #c7d0bc; font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.weather-city, .weather-data {
+  display: flex; align-items: center; justify-content: center; gap: 4px 14px; flex-wrap: wrap;
+}
+.weather strong { letter-spacing: .08em; min-width: 4em; text-align: center }
+.weather a, .weather button { color: #46604d; font: inherit; font-size: 12px }
+.weather button { cursor: pointer; background: transparent; border: 1px solid; border-radius: 4px }
+.weather-data > * { white-space: nowrap }
+.weather-data b { color: #a33e20 }
+@media (max-width: 1050px) {
+  .weather { flex-direction: column }
+  .weather-city + .weather-city { border-top: 1px dashed #b9bdab; padding-top: 6px }
+}
+p { margin: 12px 0 0; font-size: clamp(16px, 3.5vw, 25px); line-height: 1.7; text-wrap: balance }
+main { padding-bottom: max(88px, 9vh) }
+#memo-cat {
+  position: fixed; z-index: 5; left: 0; bottom: max(4px, env(safe-area-inset-bottom));
+  width: 86px; height: 62px; padding: 0; border: 0; border-radius: 16px;
+  background: transparent; cursor: pointer; touch-action: manipulation;
+}
+#memo-cat:focus-visible { outline: 2px dashed #a33e20 }
+#memo-cat svg { width: 100%; fill: #fff }
+#memo-cat .leg, #memo-cat .body, #memo-cat .face { stroke: #555766; stroke-width: 2.4 }
+#memo-cat .leg { animation: stride .76s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0 }
+#memo-cat .back { animation-delay: -.38s }
+#memo-cat .tail { transform-origin: 32px 42px; animation: swish 1.65s ease-in-out infinite alternate }
+#memo-cat .head { animation: nod .38s ease-in-out infinite alternate }
+#memo-cat .eyes { transform-origin: 85px 32px; animation: blink 4.7s infinite }
+#memo-cat.rest .leg, #memo-cat.rest .head { animation: none }
+@keyframes stride {
+  0%,100% { transform: rotate(-24deg) }
+  25% { transform: translateY(1px) }
+  50% { transform: rotate(24deg) }
+  75% { transform: translateY(-5px) }
+}
+@keyframes swish { from { transform: rotate(-9deg) } to { transform: rotate(11deg) } }
+@keyframes nod { to { transform: translateY(1.8px) } }
+@keyframes blink { 0%, 93%, 98%, 100% { transform: scaleY(1) } 95% { transform: scaleY(.08) } }
+@media (prefers-reduced-motion: reduce) {
+  #memo-cat svg * { animation: none !important }
+}
+#cat-note {
+  position: fixed; z-index: 6; bottom: calc(max(4px, env(safe-area-inset-bottom)) + 70px);
+  width: max-content; max-width: min(320px, 100% - 24px); padding: 12px 17px;
+  background: #fffdf3; border: 1.5px solid #253c37; border-radius: 18px;
+  box-shadow: 0 4px 12px #253c371a; font-size: 16px; line-height: 1.65;
+}
+#cat-note span { display: block; max-height: 42vh; overflow: auto; overflow-wrap: anywhere }
+#cat-note::after {
+  content: ""; position: absolute; bottom: -7px; left: var(--tip); width: 12px; height: 12px;
+  background: #fffdf3; border: solid #253c37; border-width: 0 1.5px 1.5px 0;
+  transform: translateX(-50%) rotate(45deg);
+}
+</style>
+</head>
+<body>
+<div class="weather" role="region" aria-label="今日の天気">
+  <div class="weather-city" data-latitude="35.6812" data-longitude="139.7671">
+    <strong>東京</strong>
+    <div class="weather-data" role="status">天気を読み込み中…</div>
+    <button type="button" hidden>再読み込み</button>
+  </div>
+  <div class="weather-city" data-latitude="31.9077" data-longitude="131.4202">
+    <strong>宮崎市</strong>
+    <div class="weather-data" role="status">天気を読み込み中…</div>
+    <button type="button" hidden>再読み込み</button>
+  </div>
+  <a href="https://open-meteo.com/" rel="noreferrer">Open-Meteo</a>
+</div>
+<main>
+  <header>
+    <svg width="72" height="32" viewBox="0 0 72 32" fill="none" stroke="#c65332" stroke-width="2.5" aria-hidden="true">
+      <path d="M24 29a12 12 0 0 1 24 0" fill="#ea8252"/>
+      <path d="M36 3v7M19 8l5 6M53 8l-5 6M8 20l8 3M64 20l-8 3M2 29h68"/>
+    </svg>
+    <h1>わたしの頁</h1>
+  </header>
+  <section>
+    <h2>好きな物</h2>
+    <ul>
+      <li>
+        <svg viewBox="0 0 180 130" aria-hidden="true">
+          <ellipse cx="90" cy="110" rx="61" ry="6" fill="#ddd9c8" stroke="none"/>
+          <path d="M110 103Q155 111 149 75Q145 62 155 57" stroke-width="10"/>
+          <path fill="#253c37" d="M39 62L43 19 67 37Q84 32 98 37L120 18 126 64Q133 89 112 103Q88 116 56 103Q32 93 39 62Z"/>
+          <path d="M50 47l1-14 11 9M104 42l10-10 2 15" fill="#ef997a" stroke="none"/>
+          <path d="M54 65q7-10 14 0M95 65q7-10 14 0M74 78q4 6 8 0 4 6 8 0" stroke="#faf6eb"/>
+          <path d="M78 71h8l-4 5Z" fill="#ef997a" stroke="none"/>
+          <path d="M47 75l-24-3M48 81l-23 5M116 75l23-4M116 81l22 5"/>
+        </svg>
+        黒猫
+      </li>
+      <li>
+        <svg viewBox="0 0 180 130" aria-hidden="true">
+          <ellipse cx="90" cy="110" rx="62" ry="6" fill="#ddd9c8" stroke="none"/>
+          <path fill="#698f78" d="M23 32Q60 24 90 41Q120 24 157 32V106Q124 98 90 111Q56 98 23 106Z"/>
+          <path fill="#fffdf3" d="M31 24Q64 19 90 36Q116 19 149 24V96Q117 92 90 106Q63 92 31 96Z"/>
+          <path d="M90 36v70M44 45q18 0 32 7M44 58q18 0 32 7M44 71q13 0 21 4M105 68q14-7 31-7M105 81q14-7 31-7" stroke-width="2"/>
+          <path d="M115 27v28l7-7 7 4V24Z" fill="#dc6844" stroke="none"/>
+        </svg>
+        本
+      </li>
+      <li>
+        <svg viewBox="0 0 180 130" aria-hidden="true">
+          <ellipse cx="90" cy="110" rx="61" ry="6" fill="#ddd9c8" stroke="none"/>
+          <path d="M124 58Q161 47 151 73Q146 87 119 86" fill="#fffdf3"/>
+          <path d="M128 65Q150 58 142 71Q138 78 125 78" fill="#faf6eb"/>
+          <path d="M25 98Q90 91 155 98Q144 113 90 111Q36 113 25 98Z" fill="#fffdf3"/>
+          <path d="M39 50Q39 105 84 105Q129 105 129 50Z" fill="#e47b50"/>
+          <ellipse cx="84" cy="50" rx="45" ry="10" fill="#fffdf3"/>
+          <ellipse cx="84" cy="52" rx="36" ry="6" fill="#654435" stroke="none"/>
+          <path d="M73 31c-12-9 9-13 0-23M94 31c-10-7 7-10 1-18" stroke="#819481"/>
+          <path d="M52 69q2 10 9 15" stroke="#fffdf3"/>
+        </svg>
+        コーヒー
+      </li>
+    </ul>
+  </section>
+  <aside>
+    <h2>今作りたい物</h2>
+    <p>読んだ本を記録する小さな手帳。</p>
+  </aside>
+  <section>
+    <h2>さいきんの覚え書き</h2>
+    <div id="recent-memos">
+      <p>2026-12-24 はじめて道具を作った</p>
+    </div>
+  </section>
+</main>
+<button id="memo-cat" type="button" aria-label="白猫に覚え書きを聞く" aria-controls="cat-note" aria-expanded="false">
+  <svg viewBox="0 0 112 78" aria-hidden="true">
+    <ellipse cx="56" cy="71" rx="40" ry="3.5" fill="#253c37" opacity=".14"/>
+    <g class="tail" fill="none">
+      <path d="M34 43C7 48 6 11 20 12Q28 12 25 20" stroke="#555766" stroke-width="12"/>
+      <path d="M34 43C7 48 6 11 20 12Q28 12 25 20" stroke="#fff" stroke-width="7.5"/>
+    </g>
+    <g fill="#dce3ed">
+      <path class="leg back" d="M35 48h11l-1 15q7 1 5 7H38Z"/>
+      <path class="leg" d="M65 48h10l-1 15q7 1 5 7H67Z"/>
+    </g>
+    <path class="body" d="M26 46Q26 30 45 31Q65 34 76 25L82 42Q80 57 64 57H40Q25 57 26 46Z"/>
+    <path class="leg" d="M42 44l-5 19q8 1 6 7H30L28 44"/>
+    <path class="leg back" d="M71 47l-2 16q8 1 6 7H61L59 47"/>
+    <path d="M67 38Q72 46 82 45" stroke="#da5b35" stroke-width="4" fill="none"/>
+    <circle cx="77" cy="50" r="3.5" fill="#e9af48"/>
+    <g class="head">
+      <path class="face" d="M65 29L65 9Q65 6 68 8L80 17Q85 16 89 17L99 8Q101 7 101 11L102 28Q108 47 83 47Q60 46 65 29Z"/>
+      <path d="M69 21v-7l6 5M94 19l4-5v8" fill="#f3a6a4"/>
+      <g fill="#ffcfca">
+        <ellipse cx="74" cy="36" rx="3.5" ry="2"/><ellipse cx="98" cy="36" rx="3.5" ry="2"/>
+      </g>
+      <g class="eyes" fill="#302d33">
+        <ellipse cx="78" cy="31" rx="2.5" ry="3.4"/>
+        <ellipse cx="95" cy="31" rx="2.5" ry="3.4"/>
+        <circle cx="79" cy="30" r=".85" fill="#fff"/><circle cx="96" cy="30" r=".85" fill="#fff"/>
+      </g>
+      <path d="M84 36h5l-2.5 3Z" fill="#b36168"/>
+      <path d="M82 40q2 2 4.5-1 2 3 4 1" fill="none" stroke="#302d33" stroke-width="1.3"/>
+      <path d="M71 36l-11-2m11 5-10 2m38-5 11-2m-11 5 10 2" stroke="#202326" stroke-width="1.6"/>
+    </g>
+  </svg>
+</button>
+<div id="cat-note" role="status" hidden><span></span></div>
+<script>
+(() => {
+  const conditions = {
+    0:"快晴", 1:"晴れ", 2:"一部曇り", 3:"曇り", 45:"霧", 48:"着氷性の霧",
+    51:"弱い霧雨", 53:"霧雨", 55:"強い霧雨", 56:"弱い着氷性の霧雨", 57:"着氷性の霧雨",
+    61:"弱い雨", 63:"雨", 65:"強い雨", 66:"弱い着氷性の雨", 67:"着氷性の雨",
+    71:"弱い雪", 73:"雪", 75:"強い雪", 77:"霧雪",
+    80:"弱いにわか雨", 81:"にわか雨", 82:"激しいにわか雨",
+    85:"にわか雪", 86:"強いにわか雪", 95:"雷雨", 96:"ひょうを伴う雷雨", 99:"激しいひょうを伴う雷雨"
+  };
+  async function refresh(city) {
+    const output = city.querySelector(".weather-data");
+    const retry = city.querySelector("button");
+    const { latitude, longitude } = city.dataset;
+    const query = new URLSearchParams({
+      latitude, longitude, timezone: "Asia/Tokyo",
+      current: "temperature_2m", daily: "weather_code,temperature_2m_max,temperature_2m_min",
+      forecast_days: "1", temperature_unit: "celsius"
+    });
+    retry.hidden = true;
+    output.textContent = "天気を読み込み中…";
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch("https://api.open-meteo.com/v1/forecast?" + query, {
+        cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer",
+        signal: controller.signal, redirect: "error"
+      });
+      if (!response.ok) throw new Error();
+      const { current, daily } = await response.json();
+      const condition = conditions[daily.weather_code[0]];
+      const values = [current.temperature_2m, daily.temperature_2m_max[0], daily.temperature_2m_min[0]];
+      if (!condition || !values.every(Number.isFinite)) throw new Error();
+      const [temp, high, low] = values.map(v => Number(v.toFixed(1)) + "℃");
+      output.replaceChildren(...[condition, "現在 " + temp, "最高 " + high, "最低 " + low].map((value, i) => {
+        const el = document.createElement(i === 1 ? "b" : "span");
+        el.textContent = value;
+        return el;
+      }));
+    } catch {
+      output.textContent = "天気を取得できませんでした";
+      retry.hidden = false;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  for (const city of document.querySelectorAll(".weather-city")) {
+    city.querySelector("button").addEventListener("click", () => refresh(city));
+    window.addEventListener("pageshow", () => refresh(city));
+  }
+})();
+</script>
+<script>
+  // ファイルを直接開いたときは、上の覚え書きをそのまま表示する。
+  if (location.protocol === "http:" || location.protocol === "https:") {
+    fetch("./memo.md", { cache: "no-store" })
+      .then(response => {
+        if (!response.ok) throw new Error(response.status);
+        return response.text();
+      })
+      .then(text => {
+        const lines = text.trimEnd().split(/\r?\n/).filter(Boolean).slice(-3);
+        document.getElementById("recent-memos").replaceChildren(...lines.map(line => {
+          const p = document.createElement("p");
+          p.textContent = line.replace(/^- /, "");
+          return p;
+        }));
+      })
+      .catch(() => console.warn("memo.md を読み込めませんでした。"));
+  }
+</script>
+<script>
+(() => {
+  const cat = document.getElementById("memo-cat");
+  const drawing = cat.querySelector("svg");
+  const note = document.getElementById("cat-note");
+  const text = note.querySelector("span");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let x = 16, direction = 1, last = 0, frame, timer, previous = "";
+  let hovering = false;
+  function place() {
+    const width = document.documentElement.clientWidth;
+    x = Math.max(0, Math.min(x, width - cat.offsetWidth));
+    cat.style.transform = "translateX(" + x + "px)";
+    drawing.style.transform = "scaleX(" + direction + ")";
+    if (!note.hidden) {
+      const anchor = x + cat.offsetWidth * (direction === 1 ? .7 : .3);
+      const left = Math.max(12, Math.min(anchor - note.offsetWidth / 2, width - note.offsetWidth - 12));
+      note.style.left = left + "px";
+      note.style.setProperty("--tip", Math.max(18, Math.min(anchor - left, note.offsetWidth - 18)) + "px");
+    }
+  }
+  function walk(time) {
+    x += direction * Math.min(time - (last || time), 64) * .042;
+    last = time;
+    if (x >= document.documentElement.clientWidth - cat.offsetWidth) direction = -1;
+    else if (x <= 0) direction = 1;
+    place();
+    frame = requestAnimationFrame(walk);
+  }
+  function update() {
+    cancelAnimationFrame(frame);
+    const rest = reduced.matches || hovering || !note.hidden || cat.matches(":focus-visible");
+    cat.classList.toggle("rest", rest);
+    last = 0;
+    place();
+    if (!rest) frame = requestAnimationFrame(walk);
+  }
+  function closeNote() {
+    clearTimeout(timer);
+    note.hidden = true;
+    cat.setAttribute("aria-expanded", "false");
+    update();
+  }
+  cat.addEventListener("click", () => {
+    const lines = Array.from(document.querySelectorAll("#recent-memos p"), p => p.textContent.trim()).filter(Boolean);
+    const others = lines.filter(line => line !== previous);
+    previous = others[Math.floor(Math.random() * others.length)] || lines[0] || "まだ覚え書きはないにゃ。";
+    text.textContent = previous;
+    note.hidden = false;
+    text.scrollTop = 0;
+    cat.setAttribute("aria-expanded", "true");
+    update();
+    clearTimeout(timer);
+    timer = setTimeout(closeNote, Math.max(9000, previous.length * 180));
+  });
+  cat.addEventListener("pointerenter", e => { hovering = e.pointerType === "mouse"; update(); });
+  cat.addEventListener("pointerleave", () => { hovering = false; update(); });
+  cat.addEventListener("focus", update);
+  cat.addEventListener("blur", update);
+  document.addEventListener("click", e => {
+    if (!note.hidden && !cat.contains(e.target) && !note.contains(e.target)) closeNote();
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeNote(); });
+  window.addEventListener("resize", place);
+  reduced.addEventListener("change", update);
+  update();
+})();
+</script>
+</body>
+</html>
